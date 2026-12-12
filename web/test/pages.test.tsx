@@ -73,6 +73,23 @@ describe('authentication pages', () => {
     });
   });
 
+  it('signing out from an instructor-only page lands on the catalog, not the sign-in page', async () => {
+    mockApi({
+      'GET /api/auth/me': { status: 200, body: { user: makeUser('instructor') } },
+      'GET /api/me/courses': { status: 200, body: { courses: [] } },
+      'POST /api/auth/logout': { status: 204 },
+      'GET /api/courses': emptyPage,
+    });
+    renderApp('/teaching');
+    expect(await screen.findByRole('heading', { name: 'Teaching' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByLabelText('Search courses')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
   it('shows a duplicate-email error from the server next to the field', async () => {
     mockApi({
       'GET /api/auth/me': signedOut,

@@ -1,4 +1,13 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  startTransition,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ApiError, api } from '../api/client';
 import type { Role, User } from '../api/types';
 
@@ -7,7 +16,12 @@ interface AuthState {
   user: User | null | undefined;
   login: (email: string, password: string) => Promise<User>;
   register: (input: { email: string; name: string; password: string; role: Role }) => Promise<User>;
-  logout: () => Promise<void>;
+  /**
+   * Signs out. `thenNavigate` runs in the same transition as clearing the
+   * user, so a protected page never renders signed-out (which would make its
+   * guard redirect to the sign-in page) before the navigation lands.
+   */
+  logout: (thenNavigate?: () => void) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -46,11 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (thenNavigate?: () => void) => {
     try {
       await api.logout();
     } finally {
-      setUser(null);
+      startTransition(() => {
+        thenNavigate?.();
+        setUser(null);
+      });
     }
   }, []);
 

@@ -48,7 +48,7 @@ test('instructor publishes a course; students enroll until it is full', async ({
 
   // First student finds it through search and enrolls.
   await register(page, { name: 'Sam Student', email: uniqueEmail('sam', id), role: 'student' });
-  await page.getByRole('link', { name: 'Catalog' }).click();
+  await page.getByRole('link', { name: 'Catalog', exact: true }).click();
   await page.getByLabel('Search courses').fill(courseTitle);
   await page.getByRole('button', { name: 'Search' }).click();
   await page.getByRole('link', { name: courseTitle }).click();

@@ -6,8 +6,7 @@ export function Layout() {
   const navigate = useNavigate();
 
   async function onLogout() {
-    await logout();
-    void navigate('/');
+    await logout(() => void navigate('/'));
   }
 
   return (
